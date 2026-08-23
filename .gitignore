@@ -6,3 +6,4 @@ dist/
 data/
 *.db
 .venv/
+.DS_Store
