@@ -100,7 +100,8 @@ def run_dev(open_browser: bool) -> None:
 
 
 if __name__ == "__main__":
-    open_browser = "--no-browser" not in sys.argv
+    # Only open a tab for interactive runs; agents/scripts capture stdout.
+    open_browser = "--no-browser" not in sys.argv and sys.stdout.isatty()
     try:
         run_dev(open_browser) if "--dev" in sys.argv else run_prod(open_browser)
     except KeyboardInterrupt:
