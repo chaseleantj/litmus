@@ -13,6 +13,8 @@
   --surface-muted: #f0f0ed;
   --hairline: #e8e8e4;
   --hairline-strong: #d9d9d5;
+  /* Interactive boundaries clear 3:1 on both page and paper surfaces. */
+  --control-border: #92928d;
   --ink: hsl(var(--ink-hsl));
   --ink-2: #3c3c3e;
   /* Both clear 4.5:1 on --bg. --faint carries the chart's numeric readout
@@ -38,6 +40,7 @@
   /* Shape rule: sheets and cards are soft (18px+), inputs and floating bits
      are 12px, tiny inline pieces 8px — and every control is a pill. */
   --radius-card: 18px;
+  --radius-sheet: 24px;
   --radius-ctl: 12px;
   --radius-xs: 8px;
   --radius-pill: 999px;
@@ -50,13 +53,35 @@
 
   --font-sans: "Manrope", -apple-system, system-ui, "Segoe UI", sans-serif;
 
-  /* Type scale. Every step is visibly different from its neighbours. */
+  /* The complete type system. Size tokens are paired with the fixed metrics
+     below; components only choose a role. */
   --text-micro: 11px; /* labels, axis ticks, pin values */
   --text-body: 14px; /* UI: controls, prose, list text, row metadata */
   --text-content: 15px; /* the writing itself — the text under examination */
   --text-title: 20px; /* sheet, panel and editor headings */
   --text-display: 24px; /* the verdict */
   --text-hero: 34px; /* the wordmark — the one display-tier step */
+  --leading-micro: 16px;
+  --leading-control-compact: 14px;
+  --leading-body: 21px;
+  --leading-content: 24px;
+  --leading-title: 24px;
+  --leading-display: 30px;
+  --leading-hero: 38px;
+
+  /* One 4px spacing scale for layout. Chart and glyph geometry remain local. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --control-compact: 28px;
+  --control-default: 36px;
+  --tooltip-width: 264px;
 
   --speed: 180ms;
   --speed-slow: 480ms;
@@ -86,7 +111,7 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-body);
   font-weight: 500;
-  line-height: 1.55;
+  line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -102,7 +127,26 @@ h2,
 h3 {
   font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1.15;
+}
+
+h2,
+h3 {
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
+}
+
+.wordmark {
+  font-size: var(--text-hero);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: var(--leading-hero);
+}
+
+.verdict {
+  font-size: var(--text-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: var(--leading-display);
 }
 
 button {
@@ -126,22 +170,23 @@ input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 16px;
+  gap: var(--space-2);
+  height: var(--control-default);
+  padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
-  border: 1px solid var(--hairline-strong);
+  border: 1px solid var(--control-border);
   background: var(--surface);
   color: var(--ink-2);
   font-size: var(--text-body);
   font-weight: 600;
+  line-height: var(--leading-body);
   white-space: nowrap;
   transition:
     background var(--speed) var(--ease-out),
     border-color var(--speed) var(--ease-out),
     color var(--speed) var(--ease-out),
-    transform 0.3s var(--ease-out),
-    box-shadow 0.3s var(--ease-out);
+    transform var(--speed) var(--ease-out),
+    box-shadow var(--speed) var(--ease-out);
 }
 
 .btn:hover:not(:disabled) {
@@ -200,10 +245,10 @@ input {
 /* The one small size: 28px tall, shared by .btn.small, .icon-btn and the
    segmented control, so any row of controls lines up without adjustment. */
 .btn.small {
-  height: 28px;
-  padding: 0 12px;
-  font-size: var(--text-body);
-  gap: 5px;
+  height: var(--control-compact);
+  padding: 0 var(--space-3);
+  /* Keep compact icon actions from forcing mobile action rows to wrap. */
+  gap: var(--space-1);
 }
 
 /* Segmented control: mode switches (one/two texts, map/axis, view tabs).
@@ -224,18 +269,18 @@ input {
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   /* 24px inside the 2px-padded track keeps the whole control at 28px. */
   height: 24px;
   border: none;
   background: none;
   border-radius: var(--radius-pill);
-  padding: 0 11px;
+  padding: 0 var(--space-3);
   font-size: var(--text-body);
   /* Same weight in both states: the active half is marked by its raised
      thumb, and a weight change would reflow the track. */
   font-weight: 600;
-  line-height: 1;
+  line-height: var(--leading-control-compact);
   color: var(--muted);
   transition:
     color var(--speed) var(--ease-out),
@@ -255,17 +300,13 @@ input {
     0 1px 2px hsl(var(--ink-hsl) / 0.06);
 }
 
-.seg button:focus-visible {
-  outline-offset: 1px;
-}
-
 /* Round icon-only ghost button for row actions */
 .icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: var(--control-compact);
+  height: var(--control-compact);
   border: none;
   border-radius: 50%;
   background: transparent;
@@ -300,15 +341,15 @@ button:focus-visible {
 textarea,
 .text-mirror {
   font-size: var(--text-content);
-  padding: 13px 15px;
-  line-height: 1.6;
+  padding: var(--space-3) var(--space-4);
+  line-height: var(--leading-content);
   border: 1px solid transparent;
   border-radius: var(--radius-ctl);
 }
 
 textarea {
   width: 100%;
-  border-color: var(--hairline);
+  border-color: var(--control-border);
   background: var(--surface);
   resize: vertical;
   transition:
@@ -327,6 +368,11 @@ textarea:focus {
   outline: none;
   border-color: color-mix(in srgb, var(--ink) 32%, var(--hairline));
   box-shadow: var(--shadow-hover);
+}
+
+textarea:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 textarea:disabled {
@@ -363,7 +409,7 @@ textarea::-webkit-resizer,
 .float-panel {
   position: absolute;
   z-index: 2;
-  padding: 9px 11px 10px;
+  padding: var(--space-2) var(--space-3);
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-ctl);
@@ -371,16 +417,51 @@ textarea::-webkit-resizer,
   pointer-events: none;
 }
 
-/* The one small-label style: every caption, column header, axis label and
-   count uses this, so pages carry exactly three text roles —
-   display, body, micro. */
+/* Categorical metadata and sentence-case numeric data share one compact
+   rhythm while keeping their distinct casing. */
 .micro-label {
   font-size: var(--text-micro);
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--muted);
   font-weight: 600;
+  line-height: var(--leading-micro);
   font-variant-numeric: tabular-nums;
+}
+
+.micro-data,
+kbd {
+  font-size: var(--text-micro);
+  font-weight: 600;
+  line-height: var(--leading-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+.content-text {
+  font-size: var(--text-content);
+  font-weight: 500;
+  line-height: var(--leading-content);
+}
+
+.control-text {
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-hover);
 }
 
 /* Side identity: the word itself carries the hue. Axis poles, library
@@ -399,7 +480,7 @@ textarea::-webkit-resizer,
 .dot-marker {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .dot-marker::before {
@@ -433,11 +514,11 @@ textarea::-webkit-resizer,
 }
 
 .pair-cols > :first-child {
-  padding-right: 20px;
+  padding-right: var(--space-4);
 }
 
 .pair-cols > :last-child {
-  padding-left: 20px;
+  padding-left: var(--space-4);
   border-left: 1px solid var(--hairline);
 }
 
@@ -448,7 +529,7 @@ textarea::-webkit-resizer,
 
   .pair-cols {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: var(--space-4);
   }
 
   .pair-cols > :first-child {
@@ -476,8 +557,6 @@ kbd {
   display: inline-block;
   padding: 1px 6px;
   font-family: inherit;
-  font-size: var(--text-micro);
-  font-weight: 600;
   color: var(--muted);
   background: var(--surface);
   border: 1px solid var(--hairline-strong);
@@ -494,20 +573,17 @@ kbd {
 }
 
 .card.panel-note {
-  padding: 44px 32px;
+  padding: var(--space-12) var(--space-8);
 }
 
 .panel-note h3 {
-  font-size: var(--text-title);
   color: var(--ink);
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 .panel-note p {
   max-width: 48ch;
   margin: 0 auto;
-  font-size: var(--text-body);
-  line-height: 1.6;
 }
 
 .panel-note .error-text {
@@ -516,12 +592,12 @@ kbd {
 
 .panel-note > .btn,
 .panel-note > .panel-actions {
-  margin-top: 18px;
+  margin-top: var(--space-4);
 }
 
 .panel-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   justify-content: center;
   flex-wrap: wrap;
 }

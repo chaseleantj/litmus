@@ -22,7 +22,7 @@
 <style>
   .toasts {
     position: fixed;
-    bottom: 20px;
+    bottom: var(--space-6);
     left: 50%;
     transform: translateX(-50%);
     display: flex;
@@ -35,11 +35,10 @@
   .toast {
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 10px 14px;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-ctl);
     box-shadow: var(--shadow-float);
-    font-size: var(--text-body);
     animation: toast-rise 0.35s var(--ease-out);
   }
 

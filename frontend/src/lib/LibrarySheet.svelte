@@ -115,9 +115,15 @@
    * focus to <body> — outside the dialog, so the Tab trap would next send the
    * user to the Close button rather than to what they just opened.
    */
-  async function focusAfterSwap(selector: string) {
+  async function focusAfterSwap(selector: string, caretAtStart = false) {
     await tick();
-    sheetEl?.querySelector<HTMLElement>(selector)?.focus();
+    const target = sheetEl?.querySelector<HTMLElement>(selector);
+    target?.focus();
+    if (caretAtStart && target instanceof HTMLTextAreaElement) {
+      target.setSelectionRange(0, 0);
+      target.scrollTop = 0;
+      target.scrollLeft = 0;
+    }
   }
 
   function startAdd() {
@@ -131,7 +137,7 @@
     editingId = id;
     adding = false;
     confirmDeleteId = null;
-    focusAfterSwap(`#pair-${id} textarea`);
+    focusAfterSwap(`#pair-${id} textarea`, true);
   }
 
   function startDelete(id: number) {
@@ -308,7 +314,7 @@
 
     <div class="sheet-body">
       <div class="toolbar">
-        <p class="count" aria-live="polite">{countText}</p>
+        <p class="count micro-label" aria-live="polite">{countText}</p>
         <div class="toolbar-actions">
           <input
             bind:this={fileInput}
@@ -419,11 +425,11 @@
                   >
                     <div class="side">
                       <span class="micro-label ai stacked-only side-label">AI version</span>
-                      <p>{ex.ai}</p>
+                      <p class="content-text">{ex.ai}</p>
                     </div>
                     <div class="side">
                       <span class="micro-label human stacked-only side-label">Your version</span>
-                      <p>{ex.human}</p>
+                      <p class="content-text">{ex.human}</p>
                     </div>
                   </div>
                   <footer>
@@ -500,7 +506,7 @@
     z-index: 50;
     display: flex;
     justify-content: center;
-    padding: 10px;
+    padding: var(--space-3);
     visibility: hidden;
     transition: visibility 0s 260ms;
   }
@@ -528,7 +534,7 @@
     flex-direction: column;
     width: min(880px, 100%);
     background: var(--bg);
-    border-radius: 22px;
+    border-radius: var(--radius-sheet);
     box-shadow: var(--shadow-sheet);
     transform: translateY(14px);
     opacity: 0;
@@ -549,8 +555,8 @@
   .sheet-head {
     display: flex;
     align-items: flex-start;
-    gap: 16px;
-    padding: 22px 24px 16px;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-6) var(--space-4);
     border-bottom: 1px solid var(--hairline);
   }
 
@@ -558,14 +564,8 @@
     min-width: 0;
   }
 
-  .sheet-head h2 {
-    font-size: var(--text-title);
-  }
-
   .sheet-sub {
-    margin-top: 4px;
-    font-size: var(--text-body);
-    line-height: 1.5;
+    margin-top: var(--space-1);
     color: var(--muted);
     max-width: 56ch;
   }
@@ -574,9 +574,7 @@
   .close {
     margin-left: auto;
     flex-shrink: 0;
-    width: 30px;
-    height: 30px;
-    border: 1px solid var(--hairline-strong);
+    border: 1px solid var(--control-border);
   }
 
   .close:hover {
@@ -589,47 +587,46 @@
      the inset instead — it is always the first child. */
   .sheet-body {
     overflow-y: auto;
-    padding: 0 24px 24px;
+    padding: 0 var(--space-6) var(--space-6);
   }
 
   .toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    column-gap: var(--space-3);
+    row-gap: var(--space-2);
     flex-wrap: wrap;
-    padding-top: 18px;
-    margin-bottom: 18px;
+    padding-top: var(--space-4);
+    margin-bottom: var(--space-4);
   }
 
   .count {
-    font-size: var(--text-body);
     color: var(--muted);
-    font-weight: 500;
   }
 
   .toolbar-actions {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     flex-wrap: wrap;
   }
 
   .editor-slot {
-    margin-bottom: 16px;
+    margin-bottom: var(--space-4);
   }
 
   .skeletons {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .skeleton {
     height: 128px;
   }
 
-  /* pair-cols (app.css) owns the two-column grid. 19px horizontal padding
-     matches the cards' 18px pad plus their 1px border, so the names sit on
+  /* pair-cols (app.css) owns the two-column grid. 17px horizontal padding
+     matches the cards' 16px pad plus their 1px border, so the names sit on
      the same axis as the text. The bottom hairline turns the short column
      rule into a table header instead of a floating tick. Sticky so the
      names stay put once the histogram scrolls off — and fully opaque, so
@@ -638,7 +635,7 @@
     position: sticky;
     top: 0;
     z-index: 2;
-    padding: 10px 19px 8px;
+    padding: var(--space-2) 17px;
     background: var(--bg);
     border-bottom: 1px solid var(--hairline);
   }
@@ -657,7 +654,7 @@
   /* The show/hide rule lives with .stacked-only in app.css; only the spacing
      below a stacked label belongs to this list. */
   .side-label {
-    margin-bottom: 7px;
+    margin-bottom: var(--space-2);
   }
 
   .pairs {
@@ -666,11 +663,11 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-3);
   }
 
   .pair {
-    padding: 15px 18px 9px;
+    padding: var(--space-4);
     transition:
       border-color var(--speed) var(--ease-out),
       box-shadow 0.3s var(--ease-out);
@@ -687,7 +684,6 @@
 
   .side p {
     margin: 0;
-    font-size: var(--text-body);
     color: var(--ink);
     white-space: pre-wrap;
     overflow-wrap: break-word;
@@ -704,13 +700,12 @@
   footer {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-top: 8px;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
     min-height: 28px;
   }
 
   .meta {
-    font-size: var(--text-body);
     color: var(--faint);
   }
 
@@ -719,7 +714,6 @@
     border: none;
     background: none;
     padding: 0;
-    font-size: var(--text-body);
     color: var(--faint);
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -736,8 +730,8 @@
   .row-actions {
     display: flex;
     align-items: center;
-    gap: 4px;
-    opacity: 0;
+    gap: var(--space-1);
+    opacity: 0.35;
     transition: opacity var(--speed) var(--ease-out);
   }
 
@@ -758,9 +752,7 @@
   }
 
   .confirm-label {
-    font-size: var(--text-body);
     color: var(--danger);
-    font-weight: 500;
   }
 
   @media (max-width: 720px) {

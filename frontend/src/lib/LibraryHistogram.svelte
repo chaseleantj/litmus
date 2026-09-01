@@ -127,9 +127,9 @@
           >
             {#if active === i}
               <span
-                class="float-panel tip"
+                class="float-panel tip micro-data"
                 role="tooltip"
-                style="bottom: calc({(b.count === 0 ? 100 : (b.count / hist.yMax) * 100)}% + 6px)"
+                style="bottom: calc({(b.count === 0 ? 100 : (b.count / hist.yMax) * 100)}% + 8px)"
               >{bucketCount(b)}</span>
             {/if}
             <span class="track" aria-hidden="true"></span>
@@ -152,17 +152,18 @@
 
 <style>
   .hist {
-    padding: 12px 16px 10px;
-    margin-bottom: 18px;
+    padding: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-4);
   }
 
   header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    column-gap: var(--space-3);
+    row-gap: var(--space-2);
     flex-wrap: wrap;
-    margin-bottom: 10px;
+    margin-bottom: var(--space-2);
   }
 
   .plot {
@@ -188,7 +189,7 @@
     padding: 0;
     border: none;
     background: transparent;
-    border-radius: 2px;
+    border-radius: var(--space-1);
     transition: background var(--speed) var(--ease-out);
   }
 
@@ -198,7 +199,7 @@
 
   .slot:focus-visible {
     outline: 2px solid var(--ink);
-    outline-offset: 1px;
+    outline-offset: 2px;
   }
 
   /* A faint full-height column behind every day, so filled bars sit on the
@@ -238,7 +239,7 @@
   .axis {
     display: flex;
     justify-content: space-between;
-    margin-top: 5px;
+    margin-top: var(--space-1);
   }
 
   .axis .micro-label {
@@ -252,12 +253,8 @@
     transform: translateX(-50%);
     width: max-content;
     max-width: 180px;
-    padding: 5px 8px;
     border-radius: var(--radius-xs);
     color: var(--ink);
-    font-size: var(--text-micro);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.3;
     white-space: nowrap;
   }
 
@@ -274,13 +271,12 @@
 
   .empty,
   .note {
-    margin-top: 6px;
-    font-size: var(--text-body);
+    margin-top: var(--space-2);
     color: var(--muted);
   }
 
   .empty {
-    padding: 10px 0 4px;
+    padding: var(--space-2) 0 var(--space-1);
     text-align: center;
     text-wrap: balance;
   }

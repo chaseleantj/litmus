@@ -148,13 +148,13 @@
   .field {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-2);
   }
 
   .field-head {
     display: flex;
     align-items: baseline;
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .field-head .micro-label:last-child {
@@ -172,7 +172,7 @@
     overflow-y: auto;
     resize: vertical;
     background: var(--surface);
-    border: 1px solid var(--hairline);
+    border: 1px solid var(--control-border);
     border-radius: var(--radius-ctl);
     transition:
       border-color var(--speed) var(--ease-out),

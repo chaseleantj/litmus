@@ -76,19 +76,18 @@
 
 <style>
   .editor {
-    padding: 18px 18px 16px;
+    padding: var(--space-4);
   }
 
   h3 {
-    font-size: var(--text-title);
-    margin-bottom: 14px;
+    margin-bottom: var(--space-3);
   }
 
   .field {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
+    gap: var(--space-2);
     min-width: 0;
   }
 
@@ -99,13 +98,12 @@
   .actions {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 14px;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
   }
 
   .hint {
     margin-right: auto;
-    font-size: var(--text-body);
     color: var(--faint);
   }
 </style>

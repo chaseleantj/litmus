@@ -89,7 +89,7 @@
     </div>
     <div class="header-side">
       {#if $mockActive}
-        <span class="mock-note" role="status">Sample data — changes aren’t saved</span>
+        <span class="mock-note control-text" role="status">Sample data — changes aren’t saved</span>
       {/if}
       <nav class="seg" aria-label="View">
         <button
@@ -136,11 +136,11 @@
 <style>
   .shell {
     --column: 800px;
-    --gutter: 24px;
+    --gutter: var(--space-6);
     max-width: calc(var(--column) + var(--gutter) * 2);
     min-height: 100dvh;
     margin: 0 auto;
-    padding: 0 var(--gutter) 48px;
+    padding: 0 var(--gutter) var(--space-12);
     display: flex;
     flex-direction: column;
     transition: max-width var(--speed-slow) var(--ease-out);
@@ -158,8 +158,8 @@
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 16px;
-    padding: 30px 0 18px;
+    gap: var(--space-4);
+    padding: var(--space-8) 0 var(--space-4);
     animation: rise 0.55s var(--ease-out);
   }
 
@@ -168,18 +168,11 @@
   .brand {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--space-1);
     min-width: 0;
   }
 
-  .wordmark {
-    font-size: var(--text-hero);
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-  }
-
   .tagline {
-    font-size: var(--text-body);
     color: var(--muted);
     white-space: nowrap;
     /* When the header runs out of room the tagline gives way with an
@@ -192,12 +185,10 @@
   .header-side {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
   }
 
   .mock-note {
-    font-size: var(--text-body);
-    font-weight: 600;
     color: var(--human);
     white-space: nowrap;
   }
@@ -214,7 +205,7 @@
      justify-content: a tall result then overflows downward, never upward. */
   main {
     margin-bottom: auto;
-    padding-top: 40px;
+    padding-top: var(--space-8);
     /* Biases the block upward: sitting on the true centre line reads low. */
     padding-bottom: 6vh;
     animation: rise 0.55s var(--ease-out) 0.06s backwards;
@@ -229,7 +220,7 @@
     .brand {
       flex-direction: column;
       align-items: flex-start;
-      gap: 2px;
+      gap: var(--space-1);
     }
 
     .tagline {
@@ -239,7 +230,8 @@
 
   @media (max-width: 560px) {
     .shell {
-      padding: 0 16px 56px;
+      --gutter: var(--space-4);
+      padding-bottom: var(--space-12);
     }
 
     /* Brand takes the first row so the tagline can use the full width
@@ -261,7 +253,7 @@
     }
 
     main {
-      padding-top: 28px;
+      padding-top: var(--space-6);
     }
   }
 </style>

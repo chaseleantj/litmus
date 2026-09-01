@@ -21,7 +21,7 @@
   const TRANSITION_MS = 620;
   const STAGGER_MS = 220;
   const HIT_RADIUS = 22;
-  const MAP_PAD = 30;
+  const MAP_PAD = 32;
   /** Beeswarm rows must clear the tick numbers below the strip. */
   const AXIS_PAD_Y = 48;
 
@@ -61,7 +61,7 @@
    *  drives both the canvas math and the DOM chrome (inline styles below),
    *  so the strip and the dots can never disagree. */
   const axisPadX = 64;
-  const poleInset = $derived(cssWidth < 520 ? 10 : 18);
+  const poleInset = $derived(cssWidth < 520 ? 12 : 16);
 
   // Theme colors resolved once — canvas cannot read CSS variables itself.
   let colors = { ai: "#5347af", human: "#b4501f", surface: "#ffffff", ink: "#131315" };
@@ -429,7 +429,6 @@
   // Anchored to the hovered dot, flipping sides near the canvas edges so it
   // never clips. Positions come from the drawn arrays, which are stable while
   // hovering (hover is suppressed mid-transition).
-  const TOOLTIP_W = 264;
   /** Rendered tooltip height never exceeds this (head + five clamped lines);
    *  an above-placement needs at least this much room over the dot. */
   const TOOLTIP_MAX_H = 170;
@@ -440,15 +439,20 @@
     const p = points[hovered];
     const x = drawnX[hovered];
     const y = drawnY[hovered];
-    const alignRight = x + 14 + TOOLTIP_W > cssWidth;
+    const tooltipWidth = Number.parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--tooltip-width"),
+    );
+    const alignRight = x + 12 + tooltipWidth > cssWidth;
     const below = y < TOOLTIP_MAX_H + 12;
-    return { p, x, y, alignRight, below };
+    return { p, x, y, alignRight, below, tooltipWidth };
   });
 
   function tooltipStyle(t: NonNullable<typeof tooltip>): string {
-    const x = t.alignRight ? `left: ${t.x - 14}px; transform: translateX(-100%)` : `left: ${t.x + 14}px`;
+    const x = t.alignRight
+      ? `left: ${t.x - 12}px; transform: translateX(-100%)`
+      : `left: ${t.x + 12}px`;
     const y = t.below ? `top: ${t.y + 12}px` : `top: ${t.y - 12}px; translate: 0 -100%`;
-    return `max-width: ${TOOLTIP_W}px; ${x}; ${y};`;
+    return `max-width: ${t.tooltipWidth}px; ${x}; ${y};`;
   }
 
   const roleLabel = (p: MapPoint) => (p.role === "ai" ? "AI version" : "Your version");
@@ -511,7 +515,7 @@
             Axis
           </button>
         </div>
-        <span class="count">{mapState.data.pairs} pairs</span>
+        <span class="count micro-label">{mapState.data.pairs} pairs</span>
       </div>
 
       <div class="card map-card" class:refreshing>
@@ -541,12 +545,14 @@
               <div class="tooltip-head">
                 <span class="micro-label dot-marker {tooltip.p.role}">{roleLabel(tooltip.p)}</span>
                 <span
-                  class="tooltip-score"
+                  class="tooltip-score micro-data"
                   class:ai={tooltip.p.score < 0}
                   class:human={tooltip.p.score > 0}>{fmtScore(tooltip.p.score)}</span
                 >
               </div>
-              <p class="tooltip-text">{tooltip.p.snippet}{tooltip.p.truncated ? "…" : ""}</p>
+              <p class="tooltip-text content-text"
+                >{tooltip.p.snippet}{tooltip.p.truncated ? "…" : ""}</p
+              >
             </div>
           {/if}
           <!-- Announce the walked-to point for screen readers. -->
@@ -558,7 +564,7 @@
           </span>
         </div>
         {#if refreshing}
-          <span class="updating-pill" role="status">
+          <span class="updating-pill status-pill" role="status">
             <span class="spinner spinner-dark"></span>
             Updating…
           </span>
@@ -574,7 +580,7 @@
   .map-shell {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-3);
     animation: rise 0.5s var(--ease-out);
   }
 
@@ -582,7 +588,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--space-3);
     flex-wrap: wrap;
     min-height: 28px;
   }
@@ -594,7 +600,6 @@
   }
 
   .count {
-    font-size: var(--text-body);
     color: var(--muted);
   }
 
@@ -616,7 +621,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: var(--space-3);
     height: clamp(340px, 52vh, 540px);
     color: var(--muted);
   }
@@ -638,7 +643,7 @@
 
   canvas:focus-visible {
     outline: 2px solid var(--ink);
-    outline-offset: -2px;
+    outline-offset: 2px;
   }
 
   /* ---------- Axis chrome ---------- */
@@ -693,9 +698,8 @@
   /* The tick ladder is shared with the Detect strip — see TickLadder. */
 
   /* ---------- Tooltip ---------- */
-  /* The surface is the shared .float-panel (app.css). The width is TOOLTIP_W,
-     set inline: the flip-side placement is computed from the same number, so
-     the two can never drift apart. */
+  /* The surface and width are shared in app.css. Placement reads that same
+     width, so the flip calculation cannot drift from the rendered panel. */
   .tooltip {
     width: max-content;
   }
@@ -704,14 +708,11 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 5px;
+    gap: var(--space-3);
+    margin-bottom: var(--space-1);
   }
 
   .tooltip-score {
-    font-size: var(--text-micro);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
     color: var(--ink-2);
   }
 
@@ -724,8 +725,6 @@
   }
 
   .tooltip-text {
-    font-size: var(--text-body);
-    line-height: 1.5;
     color: var(--ink);
     display: -webkit-box;
     -webkit-line-clamp: 5;
@@ -738,24 +737,14 @@
   /* ---------- States ---------- */
   .updating-pill {
     position: absolute;
-    top: 12px;
-    right: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 4px 12px;
-    font-size: var(--text-body);
-    font-weight: 600;
-    color: var(--muted);
-    background: var(--surface);
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-pill);
-    box-shadow: var(--shadow-hover);
+    top: var(--space-3);
+    right: var(--space-3);
   }
 
   .caption {
+    width: min(100%, 68ch);
+    margin-inline: auto;
     text-align: center;
-    font-size: var(--text-body);
     color: var(--muted);
     text-wrap: balance;
   }

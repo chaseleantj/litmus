@@ -338,7 +338,7 @@
     </button>
     {#if tinted}
       <span class="help">
-        <button class="help-badge" type="button" aria-describedby="reading-tip">
+        <button class="help-badge micro-data" type="button" aria-describedby="reading-tip">
           <span aria-hidden="true">?</span>
           <span class="sr-only">How to read the shading</span>
         </button>
@@ -412,7 +412,7 @@
               style="left: {m.pos}%"
             >
               {#if m.label}<span class="micro-label pin-name">{m.label}</span>{/if}
-              {#if m.showValue}<span class="pin-value">{fmtScore(m.score)}</span>{/if}
+              {#if m.showValue}<span class="pin-value micro-data">{fmtScore(m.score)}</span>{/if}
             </span>
           {/each}
         </div>
@@ -422,7 +422,9 @@
       {#if pair && verdict.kind !== "identical"}
         <div class="result-foot">
           {#if alreadySaved()}
-            <span class="saved-note"><Check size={14} weight="bold" /> Already in your library</span>
+            <span class="saved-note control-text"
+              ><Check size={14} weight="bold" /> Already in your library</span
+            >
           {:else}
             <span class="save">
               <span class="save-label">Human version:</span>
@@ -470,7 +472,7 @@
   .inputs {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: var(--space-4);
   }
 
   .inputs.pair {
@@ -483,14 +485,14 @@
     /* flex-end + auto margin rather than space-between: when the row wraps on
        narrow screens the trailing button stays right-aligned. */
     justify-content: flex-end;
-    gap: 12px;
-    margin-top: 10px;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
   }
 
   .actions-left {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
     margin-right: auto;
   }
 
@@ -498,8 +500,7 @@
 
   /* The line under the boxes saying what to press. */
   .hint {
-    margin: 16px 0 0;
-    font-size: var(--text-body);
+    margin: var(--space-4) 0 0;
     color: var(--faint);
     text-align: center;
   }
@@ -515,14 +516,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
-    border: 1px solid var(--hairline-strong);
+    width: var(--control-compact);
+    height: var(--control-compact);
+    border: 1px solid var(--control-border);
     border-radius: 50%;
     background: var(--surface);
     color: var(--muted);
-    font-size: var(--text-micro);
-    font-weight: 600;
     transition:
       color var(--speed) var(--ease-out),
       border-color var(--speed) var(--ease-out);
@@ -537,11 +536,9 @@
   /* The surface is the shared .float-panel (app.css); this owns where the note
      hangs, how wide it reads, and the fade it arrives with. */
   .help-tip {
-    bottom: calc(100% + 10px);
+    bottom: calc(100% + var(--space-2));
     right: -4px; /* hangs left from the badge, so it can't clip the viewport */
-    width: 264px;
-    font-size: var(--text-body);
-    line-height: 1.5;
+    width: var(--tooltip-width);
     color: var(--ink);
     opacity: 0;
     visibility: hidden;
@@ -557,7 +554,7 @@
   }
 
   .result {
-    margin-top: 26px;
+    margin-top: var(--space-8);
     transition: opacity 200ms var(--ease-out);
   }
 
@@ -566,7 +563,7 @@
   .result:not(.carded) {
     max-width: 700px;
     margin-inline: auto;
-    padding-top: 24px;
+    padding-top: var(--space-6);
     border-top: 1px solid var(--hairline);
   }
 
@@ -575,15 +572,11 @@
   }
 
   .result-card {
-    padding: 26px 30px 22px;
+    padding: var(--space-6) var(--space-8);
     animation: rise 0.5s var(--ease-out);
   }
 
   .verdict {
-    font-size: var(--text-display);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.3;
     text-wrap: balance;
   }
 
@@ -599,8 +592,8 @@
   .chart {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-top: 34px;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
     transition: margin-top var(--speed) var(--ease-out);
   }
 
@@ -681,7 +674,7 @@
     transform: translateX(-50%);
     display: inline-flex;
     align-items: baseline;
-    gap: 5px;
+    gap: var(--space-1);
     white-space: nowrap;
     transition: left var(--speed-slow) var(--ease-out);
     animation: label-in 0.4s var(--ease-out) 0.6s backwards;
@@ -715,14 +708,11 @@
   /* The value is the measurement, the name is scaffolding — so the number
      carries the weight and the label recedes to the axis's own colour. */
   .pin-name {
-    font-weight: 600;
     color: var(--faint);
   }
 
   .pin-value {
-    font-size: var(--text-micro);
     color: var(--ink-2);
-    font-variant-numeric: tabular-nums;
   }
 
   /* ---------- Result footer ---------- */
@@ -732,31 +722,28 @@
     justify-content: flex-end;
     /* Holds the row's height when the save controls become a one-line note. */
     min-height: 28px;
-    gap: 14px;
+    gap: var(--space-4);
     flex-wrap: wrap;
-    margin-top: 28px;
-    padding-top: 14px;
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
     border-top: 1px solid var(--hairline);
   }
 
   .save {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: var(--space-2);
     flex-wrap: wrap;
   }
 
   .save-label {
-    font-size: var(--text-body);
     color: var(--muted);
   }
 
   .saved-note {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: var(--text-body);
-    font-weight: 600;
+    gap: var(--space-2);
     color: var(--muted);
   }
 
@@ -764,11 +751,11 @@
   /* The panel itself is shared (app.css); the result column owns its spacing,
      which is tighter than in a card because the rule above already separates. */
   .result :global(.panel-note) {
-    padding: 20px 0 16px;
+    padding: var(--space-6) 0 var(--space-4);
   }
 
   .loading-strip {
-    padding: 74px 22px 46px;
+    padding: var(--space-16) var(--space-6) var(--space-12);
   }
 
   /* Stands in for the litmus strip while scoring: same shape, no reading. */
