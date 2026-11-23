@@ -135,7 +135,7 @@ def test_examples_are_newest_first(run, root):
 
     text = run("examples", "chat")[1]
     assert text.startswith("# chat: 3 examples\n\n## new (2026-11-01)\n\n### Context\n\nReply to Sam.")
-    assert "### Text\n\nnew text\n\n### AI version, edited: what not to write\n\nAI new" in text
+    assert "### AI version (edited)\n\nAI new\n\n### Your version\n\nnew text" in text
     assert "## mid (2026-06-01, to Sam)" in text
 
 

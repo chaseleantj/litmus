@@ -101,7 +101,7 @@ pbpaste | litmus score CATEGORY
 
 `--text`, `--ai` and `--context` each have a `-file` version, like `--text-file mine.md`.
 
-`examples` is for an agent to read before it writes in your voice. Each example shows its slug, date and who it was for, then its context, your text, and its AI version labelled as what not to write. Examples are newest first, and with `--to`, the ones written to that person come before the rest. It needs no API key and works offline.
+`examples` is for an agent to read before it writes in your voice. Each example shows its slug, date and who it was for, then its context, its AI version, and your version, so each pair reads as a before and after. Examples are newest first, and with `--to`, the ones written to that person come before the rest. It needs no API key and works offline.
 
 `add` writes the files for you. `--root` must be one of the roots in `LITMUS_LIBRARY`, and Litmus never guesses which. It makes the category folder if needed, and refuses to overwrite a slug that exists.
 

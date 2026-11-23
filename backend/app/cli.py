@@ -73,9 +73,9 @@ def example_markdown(example: library.Example) -> str:
     parts = [heading]
     if example.context:
         parts += ["### Context", example.context]
-    parts += ["### Text", example.text]
     if example.ai:
-        parts += [f"### AI version, {example.source}: what not to write", example.ai]
+        parts += [f"### AI version ({example.source})", example.ai]
+    parts += ["### Your version" if example.ai else "### Your text", example.text]
     return "\n\n".join(parts)
 
 
