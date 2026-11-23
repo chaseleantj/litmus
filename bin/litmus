@@ -1,0 +1,23 @@
+#!/bin/sh
+# The Litmus CLI. Link this file onto your PATH; it finds the repo from its own
+# location, following symlinks. -P keeps the caller's directory off the import
+# path.
+
+self="$0"
+while [ -L "$self" ]; do
+  target="$(readlink "$self")"
+  case "$target" in
+    /*) self="$target" ;;
+    *) self="$(dirname "$self")/$target" ;;
+  esac
+done
+repo="$(cd "$(dirname "$self")/.." && pwd)"
+python="$repo/.venv/bin/python"
+
+if [ ! -x "$python" ]; then
+  echo "litmus: no virtualenv at $repo/.venv. Create it with:" >&2
+  echo "  python3 -m venv '$repo/.venv' && '$repo/.venv/bin/pip' install -r '$repo/backend/requirements.txt'" >&2
+  exit 1
+fi
+
+PYTHONPATH="$repo/backend" exec "$python" -P -m app.cli "$@"

@@ -1,38 +1,24 @@
-import os
 import sys
 from pathlib import Path
 
 import pytest
 
-# Point the app at a per-session temp database before it is imported.
-_TMP = Path(__file__).resolve().parent / "_tmp"
-_TMP.mkdir(exist_ok=True)
-os.environ["APP_DB_PATH"] = str(_TMP / "test.db")
-os.environ["OPENROUTER_API_KEY"] = "test-key"
-
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from fastapi.testclient import TestClient  # noqa: E402
-
-from app import scoring  # noqa: E402
-from app.db import Base, engine  # noqa: E402
-from app.main import app  # noqa: E402
+from app import cli, library, scoring  # noqa: E402
 
 
 class FakeEmbedder:
-    """Deterministic embeddings; counts calls so tests can assert caching."""
+    """Deterministic embeddings, no network. A text that mentions "AI" leans
+    one way on the second axis, so learned directions have a clear sign.
+    Records each call's texts so tests can check the embedding cache."""
 
     def __init__(self):
-        self.calls = 0
+        self.calls = []
 
     def __call__(self, texts, api_key):
-        self.calls += 1
-        return [self.vector(t) for t in texts]
-
-    @staticmethod
-    def vector(text):
-        h = sum(ord(c) for c in text)
-        return [1.0, float(h % 97) / 97.0, float(len(text) % 13)]
+        self.calls.append(list(texts))
+        return [[1.0, float("AI" in t)] for t in texts]
 
 
 @pytest.fixture()
@@ -42,9 +28,27 @@ def fake_embed(monkeypatch):
     return fake
 
 
+@pytest.fixture(autouse=True)
+def root(tmp_path, monkeypatch):
+    """One empty library root, and a cache of its own."""
+    path = tmp_path / "library"
+    path.mkdir()
+    monkeypatch.setenv(library.ROOTS_VAR, str(path))
+    monkeypatch.setattr(scoring, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    return path
+
+
 @pytest.fixture()
-def client():
-    Base.metadata.drop_all(engine)
-    Base.metadata.create_all(engine)
-    with TestClient(app) as c:  # lifespan runs: seeds from repo examples.json
-        yield c
+def run(capsys):
+    """Run the CLI in-process: returns (exit code, stdout, stderr)."""
+
+    def invoke(*argv):
+        try:
+            code = cli.main(list(argv))
+        except SystemExit as exc:  # argparse usage errors
+            code = exc.code
+        out, err = capsys.readouterr()
+        return code, out, err
+
+    return invoke

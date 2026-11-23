@@ -1,145 +1,76 @@
 # Should Litmus score sentences instead of whole texts?
 
-Litmus embeds a text once and projects that single vector onto the learned
-human–AI axis. The obvious alternative is to split the text into sentences,
-score each one, and combine them. That would be attractive for two reasons: it
-would say *which* parts of a text read as AI, and — if aggregation were smarter
-than a single embedding — it might separate the two classes better.
+No. Scoring the whole text separates my writing from AI writing better than any way of scoring its sentences and combining them.
 
-It does not separate better. Whole-text scoring wins, and the reason is
-measurable. What sentence scores are good for is showing the user where a text
-leans, which is what the Detect view now does with them.
+Litmus embeds a text once and projects that one embedding onto a category's learned direction. The obvious alternative is to split the text into sentences, score each one, and combine the scores. That could be useful for two reasons. It would show which parts of a text read as AI, and a clever way of combining sentences might separate the two kinds of writing better than one embedding does. This experiment tested the second idea.
 
-Scripts: `backend/experiments/sentence_scoring.py` (separation) and
-`backend/experiments/sentence_vs_doc.py` (correlation). Both run from the cached
-embeddings in `embedding_cache.json`, so a rerun costs nothing.
+The experiment ran before Litmus had categories, on pairs that are now in the `chat` category. It also ran before the current -1 to +1 scale. Most results below only depend on how texts rank against each other, so the rescale doesn't change them. The one number in the old raw units is marked as such.
 
 ## Setup
 
-- **Dataset**: the live library in `backend/data/app.db` — 16 AI/human pairs,
-  32 texts, 149 sentences. Median 4 sentences per text, longest 20.
-- **Model**: `openai/text-embedding-3-small` at 1536 dimensions, the production
-  model and size.
-- **Protocol**: leave-one-pair-out. Each pair is held out in turn, the axis is
-  learned from the remaining 15 exactly as `scoring.learn_direction` does
-  (average AI→human step, midpoint centred), and both held-out texts are
-  scored. Nothing from a held-out pair enters its own fit.
-- **Splitting**: `scoring.sentence_spans` — split after sentence punctuation,
-  merging fragments under 15 characters into their neighbour, because very
-  short fragments embed unstably.
+- **Data**: the 16 AI/human pairs in the library at the time. That is 32 texts and 149 sentences, with a median of 4 sentences per text and at most 20.
+- **Model**: `text-embedding-3-small` at 1536 dimensions, the same model and size Litmus uses.
+- **Leave-one-pair-out**: each pair is held out in turn. The direction is learned from the other 15 pairs, the same way Litmus learns it, and the two held-out texts are scored. A held-out pair never helps learn its own direction.
+- **Splitting**: texts are split after sentence punctuation. Fragments under 15 characters are merged into their neighbour, because very short fragments embed unstably.
 
-Metrics on the pooled held-out scores: **LOO ROC-AUC** (the probability that a
-random human text outscores a random AI text) with a 95% CI bootstrapped over
-pairs; **d'** as an effect size; **paired accuracy** (how often a pair's human
-version beats its own AI version, which is what the product shows a user); and
-**gains/losses**, the number of the 256 human-vs-AI comparisons that flip
-relative to whole-text, with a sign test on the discordant ones.
+The held-out scores are compared with four measures:
 
-Two ways of getting the axis were tried, because the axis and the units being
-scored need not live in the same space:
+- **AUC**: the chance that a random human text scores higher than a random AI text. Its 95% CI is bootstrapped over pairs.
+- **d'**: how far apart the two groups of scores are, in standard deviations.
+- **Paired accuracy**: how often a pair's human version scores higher than its own AI draft.
+- **Gains and losses**: there are 256 human-against-AI comparisons. These count how many a method gets right that whole-text scoring got wrong, and the reverse, with a sign test on them.
 
-- **doc-axis** — the production axis, learned from whole-text embeddings. Only
-  the thing being projected changes.
-- **sent-axis** — human-sentence centroid minus AI-sentence centroid over the
-  training pairs' sentences, midpoint centred.
+There are two ways to get a direction for sentences, so both were tried:
 
-## Separation: 19 aggregation rules, none of them better
+- **Document direction**: the direction Litmus already learns from whole texts. Only what gets projected changes.
+- **Sentence direction**: the average human sentence minus the average AI sentence, over the training pairs.
 
-| method | LOO AUC | 95% CI | d' | paired acc | +/− vs base | sign p |
+## Results: no way of combining sentences does better
+
+Each of 19 ways of combining sentence scores was tried with both directions, giving 38 methods. The table shows a selection.
+
+| Method | AUC | 95% CI | d' | Paired acc. | Gains/losses | Sign test p |
 | --- | --- | --- | --- | --- | --- | --- |
-| **whole-text (production)** | **0.926** | 0.86 – 0.99 | 2.05 | 100% | – | – |
-| doc-axis, top-50% extreme | 0.918 | 0.84 – 0.99 | 1.95 | 100% | +5/−7 | 0.77 |
-| doc-axis, rank-linear | 0.898 | 0.82 – 0.98 | 1.72 | 100% | +3/−10 | 0.09 |
-| doc-axis, top-3 extreme | 0.895 | 0.80 – 0.98 | 1.81 | 94% | +3/−11 | 0.06 |
-| doc-axis, \|s\|-weighted | 0.887 | 0.81 – 0.97 | 1.72 | 100% | +2/−12 | 0.01 |
-| doc-axis, mean | 0.871 | 0.76 – 0.96 | 1.64 | 94% | +3/−17 | 0.003 |
-| doc-axis, trimmed mean | 0.871 | 0.76 – 0.96 | 1.67 | 94% | +3/−17 | 0.003 |
-| doc-axis, median | 0.867 | 0.75 – 0.96 | 1.47 | 94% | +6/−21 | 0.006 |
-| doc-axis, min (worst line) | 0.850 | 0.76 – 0.95 | 1.43 | 94% | +4/−24 | <0.001 |
-| doc-axis, length-weighted | 0.836 | 0.73 – 0.95 | 1.47 | 94% | +3/−26 | <0.001 |
-| doc-axis, top-1 extreme | 0.785 | 0.69 – 0.90 | 1.01 | 94% | +5/−41 | <0.001 |
-| sent-axis, best (softmax T=0.1) | 0.852 | 0.77 – 0.96 | 1.36 | 100% | +6/−25 | 0.001 |
-| sent-axis, worst (max) | 0.758 | 0.63 – 0.89 | 0.92 | 81% | +4/−47 | <0.001 |
+| **Whole text (what Litmus does)** | **0.926** | 0.86–0.99 | 2.05 | 100% | – | – |
+| Document direction, most extreme half | 0.918 | 0.84–0.99 | 1.95 | 100% | +5/−7 | 0.77 |
+| Document direction, rank-weighted | 0.898 | 0.82–0.98 | 1.72 | 100% | +3/−10 | 0.09 |
+| Document direction, 3 most extreme | 0.895 | 0.80–0.98 | 1.81 | 94% | +3/−11 | 0.06 |
+| Document direction, weighted by \|score\| | 0.887 | 0.81–0.97 | 1.72 | 100% | +2/−12 | 0.01 |
+| Document direction, mean | 0.871 | 0.76–0.96 | 1.64 | 94% | +3/−17 | 0.003 |
+| Document direction, trimmed mean | 0.871 | 0.76–0.96 | 1.67 | 94% | +3/−17 | 0.003 |
+| Document direction, median | 0.867 | 0.75–0.96 | 1.47 | 94% | +6/−21 | 0.006 |
+| Document direction, lowest sentence | 0.850 | 0.76–0.95 | 1.43 | 94% | +4/−24 | <0.001 |
+| Document direction, weighted by length | 0.836 | 0.73–0.95 | 1.47 | 94% | +3/−26 | <0.001 |
+| Document direction, most extreme sentence | 0.785 | 0.69–0.90 | 1.01 | 94% | +5/−41 | <0.001 |
+| Sentence direction, best (softmax, T=0.1) | 0.852 | 0.77–0.96 | 1.36 | 100% | +6/−25 | 0.001 |
+| Sentence direction, worst (highest sentence) | 0.758 | 0.63–0.89 | 0.92 | 81% | +4/−47 | <0.001 |
 
-The full 39-row table, including position-weighted and softmax variants, is in
-`sentence_scoring_results.json`.
+- **Nothing beats the whole text.** The best sentence method ties it, and loses more comparisons than it gains. 33 of the 38 methods are significantly worse. The tie was also the best of 38 tries on the same 16 pairs, so it looks better than it really is.
+- **A plain mean loses accuracy.** It drops the AUC by 0.055, with 3 gains and 17 losses (p = 0.003).
+- **Weighting by length is the worst weighting.** Short, punchy sentences carry a lot of the voice, and length weighting turns them down.
+- **Judging a text by one sentence fails.** Taking the lowest, highest or most extreme sentence gives the weakest results. A text is not "only as human as its worst line".
+- **A direction learned from sentences is worse** than the whole-text direction: 0.852 against 0.918 at best. Averages over many sentences are a blurrier target than the step from each AI draft to its own rewrite.
+- **Whole-text scoring pulls further ahead on longer texts.** On the 9 pairs where both versions have 3 or more sentences, so splitting actually changes something, it reaches 0.963 against 0.926.
 
-What it says:
+An earlier run of the same test on an older set of 10 pairs came to the same verdict, against a whole-text AUC of 0.820. So the result is not a quirk of one dataset.
 
-- **Nothing beats whole-text.** The best sentence variant ties it and loses more
-  comparisons than it gains; 33 of the 38 variants are significantly worse. And
-  the tie was picked as the best of 38 rules evaluated on the same 16 pairs, so
-  even it is flattered by selection.
-- **Averaging is not free.** Plain mean drops 0.055 AUC (+3/−17 flips,
-  p = 0.003).
-- **Length weighting is consistently the worst weighting.** Short, punchy
-  sentences carry a lot of the voice signal; weighting by length mutes exactly
-  those.
-- **Betting on one sentence collapses.** top-1, min and max are the weakest
-  rules in the table, so the intuitive "a text is only as human as its worst
-  line" framing does not hold.
-- **Learning the axis in sentence space is worse** than reusing the whole-text
-  axis (0.852 vs 0.918 at best). Sentence centroids are a blurrier target than
-  paired AI→human steps.
-- On the 9 pairs where **both** versions have 3+ sentences — where splitting
-  actually does something — whole-text pulls further ahead: 0.963 vs 0.926.
-
-An earlier run of the same protocol on the 10-pair `examples.json` set
-(`granular_detection.py`, `aggregation_sweep.py`) reached the same verdict
-against a 0.820 baseline, so this is not an artifact of one dataset.
-
-## Why: a sentence is a weak proxy for its text
-
-![Sentence scores against document scores](../backend/experiments/sentence_vs_doc.svg)
+## Why a sentence is a poor stand-in for its text
 
 |  | Pearson r | 95% CI | Spearman ρ | R² |
 | --- | --- | --- | --- | --- |
-| sentence vs its own text's score | +0.596 | +0.48 – +0.69 | +0.574 | 0.36 |
-| text's mean sentence score vs its score | +0.926 | +0.85 – +0.96 | +0.912 | 0.86 |
+| A sentence's score against its text's score | +0.596 | +0.48 to +0.69 | +0.574 | 0.36 |
+| A text's mean sentence score against its score | +0.926 | +0.85 to +0.96 | +0.912 | 0.86 |
 
-- **55% of the variance in sentence scores is within texts, not between them.**
-  More than half the spread is sentences disagreeing with each other inside one
-  text. The mean within-text SD is 0.060 — about the size of the whole human–AI
-  gap, so a single sentence sits roughly as far from its own text as the two
-  classes sit from each other.
-- **75% sign agreement**, and only **7 of 27** multi-sentence texts have all
-  their sentences on the same side of zero. Most texts contain sentences that
-  read as the wrong class.
-- Sentence score vs sentence length: r = −0.055. The axis is not secretly
-  reading length, which is why length weighting had nothing real to exploit.
+- **Sentences in the same text disagree a lot.** 55% of the variance in sentence scores is within texts, not between them. The mean standard deviation within a text is 0.060 in the old raw units, about the size of the whole gap between human and AI texts. So a single sentence sits about as far from its own text as the two kinds of writing sit from each other.
+- **Most texts contain sentences that read as the wrong kind.** A sentence lands on the same side of the midpoint between AI and human as its text 75% of the time. Only 7 of the 27 texts with more than one sentence have all their sentences on the same side.
+- **The direction isn't measuring length.** A sentence's score and its length correlate at r = −0.055, which is why weighting by length had nothing to gain.
 
-The left panel shows this as vertical stacks — one per text — tall enough to
-straddle zero even when the texts themselves separate cleanly. The right panel
-collapses each stack to its mean and the points snap onto the diagonal.
+If you plot each sentence's score against its text's score, every text becomes a vertical stack of points, often tall enough to cross the midpoint even when the texts themselves separate cleanly. Replacing each stack with its mean puts the points almost on the diagonal.
 
-That is the mechanism. Individual sentences are noisy (R² = 0.36); averaging
-cancels most of that noise and recovers the document score almost exactly
-(R² = 0.86). But "almost" is the ceiling: the best an aggregation can do is
-*reconstruct* the number a single embedding already gives, minus the 14% it
-loses on the way. The lost part is cross-sentence structure — rhythm,
-transitions, sentence-length variance — which the whole-text embedding keeps and
-the split throws away. That is the 0.926 → 0.871 drop for `mean`.
-
-## What shipped
-
-- **The score stays whole-text.** `scoring.score_text` projects the single
-  document embedding, unchanged.
-- **Sentence scores are shown, not summed.** Detect paints a faint tint behind
-  each sentence, on the same axis as the score, so a reader can see where a
-  text leans. They are a reading aid with a stated caveat, never a verdict: one
-  sentence in four lands on the wrong side of zero, so a note under the boxes
-  says the shading is per sentence and the score is how the overall text
-  sounds.
-- Sentences inside the too-close-to-call band (|score| < 0.02) get no tint at
-  all, and a single-sentence text gets none either — there is nothing to
-  compare it against.
+So single sentences are noisy (R² = 0.36), and averaging them cancels most of that noise, almost recovering the whole-text score (R² = 0.86). But almost is the best it can do. Combining sentences can at most rebuild the number one whole-text embedding already gives, and it loses 14% of it on the way. What it loses is what happens across sentences: rhythm, transitions, and how sentence length varies. The whole-text embedding keeps this, and splitting throws it away. That is why the AUC drops from 0.926 to 0.871 for the mean.
 
 ## Caveats
 
-- 16 pairs means one flipped comparison is worth 0.004 AUC, so AUC gaps under
-  about 0.02 are not meaningful.
-- The sign test treats the 256 comparisons as independent when each text appears
-  in 16 of them, so its p-values are optimistic lower bounds. That only
-  strengthens the negative result.
-- Every number here is for one embedding model at one size. `embedding_dims.py`
-  and `embedding_models.py` cover that axis.
+- With 16 pairs, one flipped comparison moves the AUC by 0.004, so AUC gaps under about 0.02 mean nothing.
+- The sign test treats the 256 comparisons as independent, but each text appears in 16 of them, so its p-values are too small. Even so, no sentence method came out better than the whole text.
+- Every number here is for one embedding model at one size. [local-embeddings.md](local-embeddings.md) compares other models.
