@@ -149,6 +149,16 @@ def test_examples_to_a_person_come_first(run, root):
     assert [e["slug"] for e in json.loads(out)] == ["mid", "old", "other", "new"]
 
 
+def test_examples_stop_at_the_limit(run, root):
+    chat = root / "chat"
+    for day in range(1, 13):
+        write(chat, f"day-{day}", f"text {day}", date=f"2026-11-{day:02d}", to="ana" if day < 3 else None)
+    code, out, _ = run("examples", "chat", "--to", "ana", "--json")
+    assert [e["slug"] for e in json.loads(out)] == ["day-2", "day-1"] + [f"day-{d}" for d in range(12, 4, -1)]
+    assert run("examples", "chat")[1].startswith("# chat: 10 examples of 12")
+    assert len(json.loads(run("examples", "chat", "--limit", "3", "--json")[1])) == 3
+
+
 def test_examples_of_an_unknown_category(run, root):
     assert run("examples", "chat")[0] == cli.USER_ERROR
     assert run("examples", "Chat")[0] == cli.USER_ERROR

@@ -79,10 +79,18 @@ def example_markdown(example: library.Example) -> str:
     return "\n\n".join(parts)
 
 
+# How many examples `examples` prints by default: enough to show the voice, few
+# enough that a model isn't swamped. Temporary until a test settles it.
+EXAMPLES_LIMIT = 10
+
+
 def examples(args):
     category = library.categories(args.category)[args.category]
-    rows = library.ordered(category.examples, args.to)
-    title = f"# {args.category}: {count(len(rows), 'example')}"
+    every = library.ordered(category.examples, args.to)
+    rows = every[: args.limit]
+    title = f"# {args.category}: {count(len(rows), 'example')}" + (
+        f" of {len(every)}" if len(rows) < len(every) else ""
+    )
     return [asdict(e) for e in rows], "\n\n".join([title] + [example_markdown(e) for e in rows]), OK
 
 
@@ -183,6 +191,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("category")
     p.add_argument("--to", metavar="NAME", help="put the examples written to NAME first")
+    p.add_argument(
+        "--limit", type=int, default=EXAMPLES_LIMIT, metavar="N",
+        help=f"print at most N examples (default {EXAMPLES_LIMIT})",
+    )
     p.set_defaults(run=examples)
 
     p = commands.add_parser("add", parents=[common], help="write a new example")
