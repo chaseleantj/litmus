@@ -4,7 +4,7 @@ No. Scoring the whole text separates my writing from AI writing better than any 
 
 Litmus embeds a text once and projects that one embedding onto a category's learned direction. The obvious alternative is to split the text into sentences, score each one, and combine the scores. That could be useful for two reasons. It would show which parts of a text read as AI, and a clever way of combining sentences might separate the two kinds of writing better than one embedding does. This experiment tested the second idea.
 
-The experiment ran before Litmus had categories, on pairs that are now in the `chat` category. It also ran before the current -1 to +1 scale. Most results below only depend on how texts rank against each other, so the rescale doesn't change them. The one number in the old raw units is marked as such.
+The experiment ran before Litmus had categories, on pairs that are now in the personal `chat`, `docs` and `captions` categories. It also ran before the current -1 to +1 scale. Most results below only depend on how texts rank against each other, so the rescale doesn't change them. The one number in the old raw units is marked as such.
 
 ## Setup
 

@@ -4,7 +4,7 @@ Not without losing accuracy. Every open model I tested runs locally and fast, bu
 
 Telling Qwen3 to pay attention to style doesn't help either.
 
-I ran this on 7 November 2026, on an M5 with 24 GB, before Litmus had categories. The 26 pairs are the ones now in the `chat` category. All the accuracy results only depend on how texts rank against each other, so they still hold under the current -1 to +1 scale.
+I ran this on 7 November 2026, on an M5 with 24 GB, before Litmus had categories. Of the 26 pairs, 25 are now in the personal `chat`, `docs` and `captions` categories; the 26th was a near-duplicate and was deleted. All the accuracy results only depend on how texts rank against each other, so they still hold under the current -1 to +1 scale.
 
 ## Setup
 
